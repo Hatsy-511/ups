@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        ubuntu: ["22.04", "24.04"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build single-file ups executable
+        run: ./scripts/build.sh
+      - name: Run full test suite (constraints, PTY UI, v1 parity, M2-M6 pillars)
+        run: python3 ./tests/run_tests.py
+      - name: Upload release artifacts
+        if: matrix.ubuntu == '24.04'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ups-release
+          path: |
+            ups
+            ups.sha256
+            install.sh
